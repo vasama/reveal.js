@@ -133,6 +133,7 @@ gulp.task('plugins', () => {
         { name: 'RevealNotes', input: './plugin/notes/plugin.js', output: './plugin/notes/notes' },
         { name: 'RevealZoom', input: './plugin/zoom/plugin.js', output: './plugin/zoom/zoom' },
         { name: 'RevealMath', input: './plugin/math/plugin.js', output: './plugin/math/math' },
+        { name: 'RevealHScroll', input: './plugin/hscroll/plugin.js', output: './plugin/hscroll/hscroll' },
     ].map( plugin => {
         return rollup({
                 cache: cache[plugin.input],
@@ -308,6 +309,7 @@ gulp.task('serve', () => {
     const slidesRoot = root.endsWith('/') ? root : root + '/'
     gulp.watch([
         slidesRoot + '**/*.html',
+        slidesRoot + '**/*.css',
         slidesRoot + '**/*.md',
         `!${slidesRoot}**/node_modules/**`, // ignore node_modules
     ], gulp.series('reload'))

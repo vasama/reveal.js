@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg
+	version="1.1"
+	id="Layer_1"
+	xmlns="http://www.w3.org/2000/svg"
+	xmlns:xlink="http://www.w3.org/1999/xlink"
+	xml:space="preserve"
+	viewBox="0 0 327 220"
+	stroke="black"
+	stroke-width="4">
+	<path d="M 15 5
+	         h 257
+	         l 40 40
+	         v 170
+	         h -297
+	         v -210
+	         z" fill="white"/>
+	<path d="M 15 5
+	         m 257 0
+	         v 40
+	         h 40" fill="none"/>
+</svg>

@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+		<title>Clift & rev.ng pipeline</title>
+
+		<link rel="stylesheet" href="dist/reveal.css">
+
+		<!-- Theme used for syntax highlighted code -->
+		<link rel="stylesheet" href="plugin/highlight/monokai.css">
+
+		<link rel="stylesheet" href="cpp-helsinki-2025-11.css">
+	</head>
+	<body>
+		<div class="reveal">
+			<div class="slides">
+				<!-- Introduction -->
+				<section>
+					<h1>Service discovery</h1>
+					<h3>And</h3>
+					<h2>P2889 Distributed arrays</h2>
+				</section>
+
+				<!-- rev.ng pipeline: compiler -->
+				<section data-auto-animate>
+					<div class="r-hstack justify-center">
+						<div data-id="src" class="cpphel-box">Source code</div>
+					</div>
+				</section>
+
+				<!-- rev.ng pipeline: compiler -->
+				<section data-auto-animate>
+					<div class="r-hstack justify-center">
+						<div data-id="src" class="cpphel-box">Source code</div>
+						<span data-id="src-arrow">→</span>
+						<div class="cpphel-box">Compiler</div>
+					</div>
+				</section>
+
+				<!-- rev.ng pipeline: compiler -->
+				<section data-auto-animate>
+					<div class="r-hstack justify-center">
+						<div data-id="src" class="cpphel-box">Source code</div>
+						<span data-id="src-arrow">→</span>
+						<div class="cpphel-box">Compiler</div>
+						→
+						<div data-id="bin" class="cpphel-box">Binary</div>
+					</div>
+				</section>
+
+				<!-- rev.ng pipeline: decompiler -->
+				<section data-auto-animate>
+					<div class="r-hstack justify-center">
+						<div data-id="bin" class="cpphel-box">Binary</div>
+						<span data-id="bin-arrow">→</span>
+						<div data-id="src" class="cpphel-box">Source code</div>
+					</div>
+				</section>
+
+				<!-- rev.ng pipeline: decompiler -->
+				<section data-auto-animate>
+					<div class="r-hstack justify-center">
+						<div data-id="bin" class="cpphel-box">Binary</div>
+						<span data-id="bin-arrow">→</span>
+						<div class="cpphel-box">Decompiler</div>
+						<span data-id="to-src-arrow">→</span>
+						<div data-id="src" class="cpphel-box">Source code</div>
+					</div>
+				</section>
+
+				<!-- rev.ng pipeline: overview -->
+				<section data-auto-animate>
+					<div class="r-hstack justify-center">
+						<div data-id="bin" class="cpphel-box">Binary</div>
+						<span data-id="bin-arrow">→</span>
+						<div data-id="qemu" class="cpphel-box">QEMU</div>
+						<span data-id="qemu-arrow">→</span>
+						<div data-id="llvm" class="cpphel-box">LLVM IR</div>
+						<span data-id="to-src-arrow">→</span>
+						<div data-id="src" class="cpphel-box">Source code</div>
+					</div>
+				</section>
+
+				<!-- rev.ng pipeline: QEMU -->
+				<section data-auto-animate>
+					<div class="r-hstack justify-center">
+						<div data-id="bin" class="cpphel-box">Binary</div>
+						<span data-id="bin-arrow">→</span>
+						<div data-id="qemu" class="cpphel-box">QEMU</div>
+						<span data-id="qemu-arrow">→</span>
+						<div data-id="llvm" class="cpphel-box">LLVM IR</div>
+						<span data-id="to-src-arrow">→</span>
+						<div data-id="src" class="cpphel-box">Source code</div>
+					</div>
+
+					QEMU includes a very mature <i>lifter</i> with support for many architectures.
+					<br>
+					rev.ng leverages this for the early part of the pipeline dealing with binaries.
+					<br>
+					QEMU's internal representation, called <i>Tiny Code</i>, is converted to LLVM IR.
+				</section>
+
+				<!-- What is LLVM IR? -->
+				<section>
+					<h2>A quick detour...</h2></h1>
+					<h2>How does Clang compile C++ code?</h2>
+
+					<div class="r-hstack justify-center">
+						<div class="cpphel-box">C++</div>
+						→
+						<div class="cpphel-box">Syntax tree</div>
+						→
+						<div class="cpphel-box">LLVM IR</div>
+						→
+						<div class="cpphel-box">Object file</div>
+					</div>
+
+					<h2>What is LLVM IR?</h2>
+
+					<div class="r-hstack">
+						<pre class="fragment fade-in" style="margin-right: 1em;">
+							<code data-trim data-line-numbers>
+								int f(int* p)
+								{
+									if (p == nullptr)
+										return -1;
+
+									return (*p)++;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" style="margin-left: 1em;">
+							<code data-trim data-line-numbers>
+								define i32 @increment(ptr %0) {
+								L0:
+									%1 = icmp eq ptr %0, null
+									br i1 %1, label %L2, label %L1
+								L1:
+									%2 = load i32, ptr %0, align 4
+									%3 = add nsw i32 %2, 1
+									store i32 %3, ptr %0, align 4
+									br label %L2
+								L2:
+									%4 = phi i32 [ %2, %L1 ], [ -1, %L0 ]
+									ret i32 %4
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- rev.ng pipeline: LLVM IR -->
+				<section data-auto-animate>
+					<div class="r-hstack justify-center">
+						<div data-id="bin" class="cpphel-box">Binary</div>
+						<span data-id="bin-arrow">→</span>
+						<div data-id="qemu" class="cpphel-box">QEMU</div>
+						<span data-id="qemu-arrow">→</span>
+						<div data-id="llvm" class="cpphel-box">LLVM IR</div>
+						<span data-id="to-src-arrow">→</span>
+						<div data-id="src" class="cpphel-box">Source code</div>
+					</div>
+
+					<div class="r-hstack justify-center">
+						⋯
+						<div class="cpphel-box">LLVM IR</div>
+						→
+						<div class="cpphel-box">LLVM IR</div>
+						→
+						<div class="cpphel-box">LLVM IR</div>
+						⋯
+					</div>
+
+					After QEMU, the entire program starts out as a single huge function.
+					<br>
+					<br>
+					At this stage, various transformations on LLVM IR are applied:
+					<ul>
+						<li>Functions are isolated based on control flow information.</li>
+						<li>Variables are created for any values used multiple times.</li>
+						<li>Control flow is rearranged to eliminate as many gotos as possible.</li>
+						<li>...</li>
+					</ul>
+				</section>
+
+				<!-- rev.ng pipeline: old backend -->
+				<section data-auto-animate>
+					<div class="r-hstack justify-center">
+						<div data-id="bin" class="cpphel-box">Binary</div>
+						<span data-id="bin-arrow">→</span>
+						<div data-id="qemu" class="cpphel-box">QEMU</div>
+						<span data-id="qemu-arrow">→</span>
+						<div data-id="llvm" class="cpphel-box">LLVM IR</div>
+						<span data-id="to-src-arrow">→</span>
+						<div data-id="src" class="cpphel-box">Source code</div>
+					</div>
+
+					Previously, LLVM IR was directly converted to C source code.
+					<br>
+					This was difficult to work with and posed many limitations.
+					<br>
+					LLVM IR forms a control flow graph.
+					<br>
+					Does not accurately describe the C syntax tree.
+					<br>
+					A better representation was needed.
+				</section>
+
+				<!-- Clift language -->
+				<section data-auto-animate>
+					<div class="r-hstack justify-center">
+						<div data-id="bin" class="cpphel-box">Binary</div>
+						<span data-id="bin-arrow">→</span>
+						<div data-id="qemu" class="cpphel-box">QEMU</div>
+						<span data-id="qemu-arrow">→</span>
+						<div data-id="llvm" class="cpphel-box">LLVM IR</div>
+						<span data-id="llvm-arrow">→</span>
+						<div data-id="clift" class="cpphel-box">Clift</div>
+						<span data-id="to-src-arrow">→</span>
+						<div data-id="src" class="cpphel-box">Source code</div>
+					</div>
+
+					Clift - an MLIR dialect - was created for this purpose.
+					<br/>
+					Describes C statements and expressions more directly than LLVM IR.
+					<br/>
+					More precise in its semantics than C.
+				</section>
+
+				<!-- Loop detection 1 -->
+				<section data-auto-animate>
+					<h2>Loop detection: example 1</h2>
+					<pre data-id="code-animation-loop-detection-1">
+						<code data-trim data-line-numbers>
+							loop_label:
+								do_something();
+								goto loop_label;
+						</code>
+					</pre>
+				</section>
+				<!-- Loop detection 1 -->
+				<section data-auto-animate>
+					<h2>Loop detection: example 1</h2>
+					<pre data-id="code-animation-loop-detection-1">
+						<code data-trim data-line-numbers>
+							loop_label:
+								do_something();
+								goto loop_label;
+								// loop boundary
+						</code>
+					</pre>
+				</section>
+				<!-- Loop detection 1 -->
+				<section data-auto-animate>
+					<h2>Loop detection: example 1</h2>
+					<pre data-id="code-animation-loop-detection-1">
+						<code data-trim data-line-numbers>
+							loop_label:
+								while (1) {
+									do_something();
+									goto loop_label;
+								}
+						</code>
+					</pre>
+				</section>
+				<!-- Loop detection 1 -->
+				<section data-auto-animate>
+					<h2>Loop detection: example 1</h2>
+					<pre data-id="code-animation-loop-detection-1">
+						<code data-trim data-line-numbers>
+							while (1) {
+								do_something();
+								goto continue_label;
+							continue_label:
+							}
+						</code>
+					</pre>
+				</section>
+				<!-- Loop detection 1 -->
+				<section data-auto-animate>
+					<h2>Loop detection: example 1</h2>
+					<pre data-id="code-animation-loop-detection-1">
+						<code data-trim data-line-numbers>
+							while (1) {
+								do_something();
+							}
+						</code>
+					</pre>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section data-auto-animate>
+					<h2>Loop detection: example 2</h2>
+					<pre data-id="code-animation-loop-detection-2">
+						<code data-trim data-line-numbers>
+							loop_label:
+								do_something();
+								if (check_condition()) {
+									goto loop_label;
+								}
+						</code>
+					</pre>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section data-auto-animate>
+					<h2>Loop detection: example 2</h2>
+					<pre data-id="code-animation-loop-detection-2">
+						<code data-trim data-line-numbers>
+							loop_label:
+								do_something();
+								if (check_condition()) {
+									goto loop_label;
+								}
+								// loop boundary
+						</code>
+					</pre>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section data-auto-animate>
+					<h2>Loop detection: example 2</h2>
+					<pre data-id="code-animation-loop-detection-2">
+						<code data-trim data-line-numbers>
+							loop_label:
+								do_something();
+								if (check_condition()) {
+									goto loop_label;
+								}
+								// else {}
+								// loop boundary
+						</code>
+					</pre>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section data-auto-animate>
+					<h2>Loop detection: example 2</h2>
+					<pre data-id="code-animation-loop-detection-2">
+						<code data-trim data-line-numbers>
+							loop_label:
+								do_something();
+								if (check_condition()) {
+									goto loop_label;
+								}
+								// else {}
+								goto break_label;
+								// loop boundary
+							break_label:
+						</code>
+					</pre>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section data-auto-animate>
+					<h2>Loop detection: example 2</h2>
+					<pre data-id="code-animation-loop-detection-2">
+						<code data-trim data-line-numbers>
+							loop_label:
+								while (1) {
+									do_something();
+									if (check_condition()) {
+										goto loop_label;
+									}
+									// else {}
+									goto break_label;
+								}
+							break_label:
+						</code>
+					</pre>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section data-auto-animate>
+					<h2>Loop detection: example 2</h2>
+					<pre data-id="code-animation-loop-detection-2">
+						<code data-trim data-line-numbers>
+								while (1) {
+									do_something();
+									if (check_condition()) {
+										goto continue_label;
+									}
+									// else {}
+									goto break_label;
+								continue_label:
+								}
+							break_label:
+						</code>
+					</pre>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section data-auto-animate>
+					<h2>Loop detection: example 2</h2>
+					<pre data-id="code-animation-loop-detection-2">
+						<code data-trim data-line-numbers>
+							while (1) {
+								do_something();
+								if (check_condition()) {
+									continue;
+								}
+								// else {}
+								break;
+							}
+						</code>
+					</pre>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section data-auto-animate>
+					<h2>Loop detection: example 2</h2>
+					<pre data-id="code-animation-loop-detection-2">
+						<code data-trim data-line-numbers>
+							while (1) {
+								do_something();
+								if (check_condition()) {
+									continue;
+								} else {
+									break;
+								}
+							}
+						</code>
+					</pre>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section data-auto-animate>
+					<h2>Loop detection: example 2</h2>
+					<pre data-id="code-animation-loop-detection-2">
+						<code data-trim data-line-numbers>
+							while (1) {
+								do_something();
+								if (check_condition()) {
+									// do nothing
+								} else {
+									break;
+								}
+							}
+						</code>
+					</pre>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section data-auto-animate>
+					<h2>Loop detection: example 2</h2>
+					<pre data-id="code-animation-loop-detection-2">
+						<code data-trim data-line-numbers>
+							while (1) {
+								do_something();
+								if (!check_condition()) {
+									break;
+								}
+							}
+						</code>
+					</pre>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section data-auto-animate>
+					<h2>Loop detection: example 2</h2>
+					<pre data-id="code-animation-loop-detection-2">
+						<code data-trim data-line-numbers>
+							do {
+								do_something();
+							} while (!!check_condition());
+						</code>
+					</pre>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section data-auto-animate>
+					<h2>Loop detection: example 2</h2>
+					<pre data-id="code-animation-loop-detection-2">
+						<code data-trim data-line-numbers>
+							do {
+								do_something();
+							} while (check_condition());
+						</code>
+					</pre>
+				</section>
+
+				<!-- Local scope tightening 1 -->
+				<section data-auto-animate>
+					<h2>Local scope tightening: example 1</h2>
+					<pre data-id="code-animation-scope-tightening-1">
+						<code data-trim data-line-numbers>
+							int f(int x);
+
+							int f_squared(int x) {
+								int y;
+								if (x != 0) {
+									y = f(y);
+									return y * y;
+								} else {
+									return 0;
+								}
+							}
+						</code>
+					</pre>
+				</section>
+
+				<!-- Local scope tightening 1 -->
+				<section data-auto-animate>
+					<h2>Local scope tightening: example 1</h2>
+					<pre data-id="code-animation-scope-tightening-1">
+						<code data-trim data-line-numbers>
+							int f(int x);
+
+							int f_squared(int x) {
+								if (x != 0) {
+									int y;
+									y = f(y);
+									return y * y;
+								} else {
+									return 0;
+								}
+							}
+						</code>
+					</pre>
+				</section>
+
+				<!-- Local scope tightening 1 -->
+				<section data-auto-animate>
+					<h2>Local scope tightening: example 1</h2>
+					<pre data-id="code-animation-scope-tightening-1">
+						<code data-trim data-line-numbers>
+							int f(int x);
+
+							int f_squared(int x) {
+								if (x != 0) {
+									int y = f(y);
+									return y * y;
+								} else {
+									return 0;
+								}
+							}
+						</code>
+					</pre>
+				</section>
+
+				<!-- Local scope tightening 2 -->
+				<section data-auto-animate>
+					<h2>Local scope tightening: example 2</h2>
+					<pre data-id="code-animation-scope-tightening-2">
+						<code data-trim data-line-numbers>
+							int read_value(int index, int* out);
+							int get_default();
+
+							int read_value_or_default(int index) {
+								int value;
+								if (index >= 0) {
+									if (read_value(index, &value)) {
+										return value;
+									}
+								}
+								return get_default();
+							}
+						</code>
+					</pre>
+				</section>
+
+				<!-- Local scope tightening 2 -->
+				<section data-auto-animate>
+					<h2>Local scope tightening: example 2</h2>
+					<pre data-id="code-animation-scope-tightening-2">
+						<code data-trim data-line-numbers>
+							int read_value(int index, int* out);
+							int get_default();
+
+							int read_value_or_default(int index) {
+								if (index >= 0) {
+									int value;
+									if (read_value(index, &value)) {
+										return value;
+									}
+								}
+								return get_default();
+							}
+						</code>
+					</pre>
+				</section>
+
+				<!-- Local scope tightening 2 -->
+				<section data-auto-animate>
+					<h2>Local scope tightening: example 2</h2>
+					<pre data-id="code-animation-scope-tightening-2">
+						<code data-trim data-line-numbers>
+							int* global_ptr = NULL;
+
+							int read_value(int index, int* out) {
+								global_ptr = out;
+								return 0;
+							}
+
+							int get_default() {
+								return *global_ptr;
+							}
+						</code>
+					</pre>
+				</section>
+
+				<!-- Local scope tightening 2 -->
+				<section data-auto-animate>
+					<h2>Local scope tightening: example 2</h2>
+					<pre data-id="code-animation-scope-tightening-2">
+						<code data-trim data-line-numbers>
+							int read_value(int index, int* out);
+							int get_default();
+
+							int read_value_or_default(int index) {
+								if (index >= 0) {
+									int value;
+									if (read_value(index, &value)) {
+										return value;
+									}
+								}
+								return get_default();
+							}
+						</code>
+					</pre>
+				</section>
+
+				<!-- Local scope tightening 2 -->
+				<section data-auto-animate>
+					<h2>Local scope tightening: example 2</h2>
+					<pre data-id="code-animation-scope-tightening-2">
+						<code data-trim data-line-numbers="7">
+							int read_value(int index, int* out);
+							int get_default();
+
+							int read_value_or_default(int index) {
+								if (index >= 0) {
+									int value;
+									if (read_value(index, &value)) {
+										return value;
+									}
+								}
+								return get_default();
+							}
+						</code>
+					</pre>
+				</section>
+
+				<!-- Local scope tightening 2 -->
+				<section data-auto-animate>
+					<h2>Local scope tightening: example 2</h2>
+					<pre data-id="code-animation-scope-tightening-2">
+						<code data-trim data-line-numbers="11">
+							int read_value(int index, int* out);
+							int get_default();
+
+							int read_value_or_default(int index) {
+								if (index >= 0) {
+									int value;
+									if (read_value(index, &value)) {
+										return value;
+									}
+								}
+								return get_default();
+							}
+						</code>
+					</pre>
+				</section>
+			</div>
+		</div>
+
+		<script src="node_modules/reveal.js/dist/reveal.js"></script>
+		<script src="node_modules/reveal.js/plugin/notes/notes.js"></script>
+		<script src="node_modules/reveal.js/plugin/markdown/markdown.js"></script>
+		<script src="node_modules/reveal.js/plugin/highlight/highlight.js"></script>
+		<script>
+			// More info about initialization & config:
+			// - https://revealjs.com/initialization/
+			// - https://revealjs.com/config/
+			Reveal.initialize({
+				hash: true,
+
+				// Learn about plugins: https://revealjs.com/plugins/
+				plugins: [RevealMarkdown, RevealHighlight, RevealNotes]
+			});
+		</script>
+	</body>
+</html>

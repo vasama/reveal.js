@@ -1,0 +1,124 @@
+svg {
+	stroke: black;
+}
+
+.cpphel-intro-slide {
+	background-color: #161b22;
+}
+
+.cpphel-footer {
+	box-shadow: 0 -4px 8px rgba(0, 0, 0, 0.5);
+	position: fixed;
+	bottom: 0;
+	left: 0;
+	width: 100%;
+	height: 5%;
+	background-color: #161b22;
+	/*background: linear-gradient(131.31deg,#f25b01 9.12%,#ee3220 50.55%,#d0075f 88.66%);*/
+	display: flex;
+	justify-content: space-between;
+}
+
+.cpphel-footer h1 {
+	height: 80%;
+	background: linear-gradient(131.31deg,#f25b01 9.12%,#ee3220 50.55%,#d0075f 88.66%);
+	background-clip: text;
+	color: transparent;
+	font-family: League Gothic, Impact, sans-serif;
+}
+
+.cpphel-pipeline-text {
+	height: 6lh;
+}
+
+.cpphel-invisible {
+	opacity: 0;
+}
+
+.cpphel-rewrite-arrow {
+	margin: 0 1em 0 1em;
+}
+
+.cpphel-social-logo {
+	width: 30px;
+	height: 30px;
+	padding: 10px;
+	margin-left: 50px;
+	background-color: #161b22;
+	border-radius: 10px;
+}
+
+.fragment.cpphel-grow {
+	opacity: 1;
+}
+
+.fragment.cpphel-grow.visible {
+	transform: scale(1.2);
+}
+
+.fragment.cpphel-grow-current.current-fragment {
+	transform: scale(1.2);
+}
+
+.cpphel-box {
+	/*border-style: solid;
+	border-width: 1px;
+	border-radius: 0.5em;
+	background: white;*/
+	margin: 1em;
+	/*height: 3.150cm;
+	width: 4.455cm;*/
+	height: calc(2.20cm * 1.2);
+	width: calc(2.97cm * 1.2);
+	align-content: center;
+	background-repeat: no-repeat;
+	background-position: center;
+}
+
+.cpphel-document {
+	background-image: url('document-box.svg');
+}
+
+.cpphel-process {
+	background-image: url('process-box.svg');
+}
+
+.cpphel-code-example {
+	height: 12lh;
+}
+
+.reveal .cpphel-code-example-pair {
+	align-items: flex-start;
+}
+
+.cpphel-code-example-pair > :first-child {
+	margin-right: 1em;
+}
+
+.cpphel-code-example-pair > :last-child {
+	margin-left: 1em;
+}
+
+.cpphel-stacked {
+	display: grid;
+}
+
+.cpphel-stacked > * {
+	grid-area: 1 / 1;
+}
+
+.cpphel-hscroll-container {
+	width: 300%;
+	position: relative;
+	left: -100%;
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: 1fr;
+	scroll-behavior: smooth;
+	scroll-snap-type: x mandatory;
+	overflow-x: auto;
+}
+
+.reveal .slides section {
+	overflow: visible;
+}

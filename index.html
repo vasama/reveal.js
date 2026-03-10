@@ -8,19 +8,2123 @@
 
 		<link rel="stylesheet" href="dist/reset.css">
 		<link rel="stylesheet" href="dist/reveal.css">
-		<link rel="stylesheet" href="dist/theme/black.css">
+		<link rel="stylesheet" href="dist/theme/solarized.css">
 
 		<!-- Theme used for syntax highlighted code -->
-		<link rel="stylesheet" href="plugin/highlight/monokai.css">
+		<link rel="stylesheet" href="plugin/highlight/zenburn.css">
+
+		<link rel="stylesheet" href="cpp-helsinki-2025-11.css">
 	</head>
 	<body>
 		<div class="reveal">
 			<div class="slides">
-				<section>Slide 1</section>
-				<section data-visibility="hidden">Slide X</section>
-				<section>Slide 2</section>
+				<!-- Introduction -->
+				<section data-no-footer data-background-color="#161b22">
+					<img src="revng.svg"></img>
+					<h1 style="color: white;">Transforming decompiled C using MLIR</h1>
+				</section>
+
+				<!-- What is revng? -->
+				<section>
+					<h1>What is rev.ng?</h1>
+					<h3>Open source binary decompiler</h3>
+
+					<ul>
+						<li>Emitted C code is human readable and can be recompiled</li>
+						<li>Supports many architectures (x86, arm, mips, ...)</li>
+						<li>Interactive UI based on Visual Studio Code</li>
+						<li>Browser based cloud version free to use for open projects</li>
+					</ul>
+				</section>
+
+				<!-- rev.ng pipeline: compiler -->
+				<section data-auto-animate>
+					<h1>How does it work?</h1>
+					<div class="r-hstack justify-center">
+						<div data-id="src" class="cpphel-box cpphel-document">Source</div>
+						<span data-id="src-arrow">→</span>
+						<div class="cpphel-box cpphel-process">Compiler</div>
+						→
+						<div data-id="bin" class="cpphel-box cpphel-document">Binary</div>
+					</div>
+					<h2 class="cpphel-invisible">Ingesting binary code</h2>
+				</section>
+
+				<!-- rev.ng pipeline: decompiler -->
+				<section data-auto-animate>
+					<h1>How does it work?</h1>
+					<div class="r-hstack justify-center">
+						<div data-id="bin" class="cpphel-box cpphel-document">Binary</div>
+						<span data-id="bin-arrow">→</span>
+						<div data-id="src" class="cpphel-box cpphel-document">Source</div>
+					</div>
+					<h2 class="cpphel-invisible">Ingesting binary code</h2>
+				</section>
+
+				<!-- rev.ng pipeline: decompiler -->
+				<section data-auto-animate>
+					<h1>How does it work?</h1>
+					<div class="r-hstack justify-center">
+						<div data-id="bin" class="cpphel-box cpphel-document">Binary</div>
+						<span data-id="bin-arrow">→</span>
+						<div data-id="ellipsis" class="cpphel-box cpphel-process cpphel-stacked">
+							<span class="fragment fade-out" data-fragment-index="0">Decompiler</span>
+							<span class="fragment fade-in" data-fragment-index="0">rev.ng</span>
+						</div>
+						<span data-id="to-src-arrow">→</span>
+						<div data-id="src" class="cpphel-box cpphel-document">Source</div>
+					</div>
+					<h2 class="fragment fade-in">Step 1: Ingesting binary code</h2>
+				</section>
+
+				<!-- rev.ng pipeline: overview -->
+				<section data-auto-animate>
+					<h1>How does it work?</h1>
+					<div class="r-hstack justify-center">
+						<div data-id="bin" class="cpphel-box cpphel-document">Binary</div>
+						<span data-id="bin-arrow">→</span>
+						<div data-id="qemu" class="cpphel-box cpphel-process">QEMU</div>
+						<span data-id="qemu-arrow">→</span>
+						<div data-id="ellipsis" class="cpphel-box cpphel-process">⋯</div>
+						<span data-id="to-src-arrow">→</span>
+						<div data-id="src" class="cpphel-box cpphel-document">Source</div>
+					</div>
+					<h2>Step 1: Ingesting binary code</h2>
+				</section>
+
+				<!-- What is QEMU? -->
+				<section>
+					<h1>What is QEMU?</h1>
+					<h3>generic and open source machine emulator and virtualizer</h3>
+
+					<ul>
+						<li>Virtualization - offers near-native performance using KVM</li>
+						<li>Development and testing - BIOS, firmware, kernel, drivers...</li>
+						<li>Security research - run malware in an isolated environment.</li>
+						<li>Embedded board development - emulate ARM, RISC-V, MIPS...</li>
+					</ul>
+				</section>
+
+				<!-- What is QEMU? -->
+				<section>
+					<h1>Why is QEMU?</h1>
+					<h3>We aim to decompile, not virtualize or emulate.</h3>
+
+					<div class="r-hstack justify-center">
+						<div class="cpphel-box cpphel-document fragment custom cpphel-grow-current" data-fragment-index="0">Binary</div>
+						→
+						<div class="cpphel-stacked">
+							<div class="fragment fade-out" data-fragment-index="5">
+								<div class="cpphel-box cpphel-process fragment custom cpphel-grow-current" data-fragment-index="1">QEMU</div>
+							</div>
+							<div class="cpphel-box cpphel-document fragment fade-in" data-fragment-index="5">Tiny Code</div>
+						</div>
+						<span class="fragment semi-fade-out" data-fragment-index="6">→</span>
+						<div class="fragment semi-fade-out" data-fragment-index="6">
+							<div class="cpphel-box cpphel-document fragment custom cpphel-grow-current" data-fragment-index="3">x86, arm, ...</div>
+						</div>
+					</div>
+					<div class="fragment fade-in" data-fragment-index="7">
+						↓
+						<div class="r-hstack justify-center">
+							<div class="cpphel-box"></div>
+							<span class="cpphel-invisible">→</span>
+							<div class="cpphel-box cpphel-process">rev.ng</div>
+							<span class="fragment fade-in" data-fragment-index="8">→</span>
+							<div class="cpphel-box cpphel-document fragment fade-in" data-fragment-index="8">⋯</div>
+						</div>
+					</div>
+					<div class="fragment" data-fragment-index="4"></div>
+					<!--
+					<ul>
+						<li class="fragment fade-in">QEMU has excellent support for a variety of architectures.</li>
+						<li class="fragment fade-in">For this purpose, internally QEMU contains a very mature <em>lifter</em>.</li>
+						<li class="fragment fade-in">This lifter converts binary code to a generic form called <em>Tiny Code</em>.</li>
+						<li class="fragment fade-in">From this, QEMU generates native code for the host architecture.</li>
+						<li class="fragment fade-in">rev.ng leverages the lifter by extracting the generic Tiny Code.</li>
+						<li class="fragment fade-in">Requires forking QEMU - Tiny Code as a library is in the works.</li>
+					</ul>
+					-->
+					<aside class="notes">
+					<ul>
+						<li>QEMU has excellent support for a variety of architectures.</li>
+						<li>For this purpose, internally QEMU contains a very mature <em>lifter</em>.</li>
+						<li>This lifter converts binary code to a generic form called <em>Tiny Code</em>.</li>
+						<li>From this, QEMU generates native code for the host architecture.</li>
+						<li>rev.ng leverages the lifter by extracting the generic Tiny Code.</li>
+						<li>Requires forking QEMU - Tiny Code as a library is in the works.</li>
+					</ul>
+					</aside>
+				</section>
+
+				<!-- What is QEMU? -->
+				<!--
+				<section>
+					<h1>Why is QEMU?</h1>
+					<h3 class="fragment fade-in">We aim to decompile, not virtualize or emulate.</h3>
+
+					<ul>
+						<li class="fragment fade-in">QEMU has excellent support for a variety of architectures.</li>
+						<li class="fragment fade-in">For this purpose, internally QEMU contains a very mature <em>lifter</em>.</li>
+						<li class="fragment fade-in">This lifter converts binary code to a generic form called <em>Tiny Code</em>.</li>
+						<li class="fragment fade-in">From this, QEMU generates native code for the host architecture.</li>
+						<li class="fragment fade-in">rev.ng leverages the lifter by extracting the generic Tiny Code.</li>
+						<li class="fragment fade-in">Requires forking QEMU - Tiny Code as a library is in the works.</li>
+					</ul>
+				</section>
+				-->
+
+				<!-- rev.ng pipeline: overview -->
+				<section data-auto-animate>
+					<div class="r-hstack justify-center">
+						<div class="cpphel-box cpphel-document">Binary</div>
+						→
+						<div class="cpphel-box cpphel-document">Tiny Code</div>
+						→
+						<div class="cpphel-stacked">
+							<div class="cpphel-box cpphel-process fragment fade-out" data-fragment-index="0">⋯</div>
+							<div class="cpphel-box cpphel-document fragment fade-in" data-fragment-index="0">LLVM IR</div>
+						</div>
+						→
+						<div class="cpphel-box cpphel-document">Source</div>
+					</div>
+				</section>
+
+				<!-- What is LLVM IR? -->
+				<section>
+					<h2>A quick detour: How does Clang compile C++?</h2>
+
+					<div class="r-hstack justify-center fragment fade-in" data-fragment-index="0">
+						<div class="fragment custom cpphel-grow-current cpphel-box cpphel-document" data-fragment-index="1">Source</div>
+						→
+						<div class="fragment custom cpphel-grow-current cpphel-box cpphel-process" data-fragment-index="2">Clang</div>
+						→
+						<div class="fragment custom cpphel-grow" data-fragment-index="5">
+							<div class="fragment custom cpphel-grow-current cpphel-stacked" data-fragment-index="3">
+								<div class="cpphel-box cpphel-process fragment fade-out" data-fragment-index="6">LLVM</div>
+								<div class="cpphel-box cpphel-document fragment fade-in" data-fragment-index="6">LLVM IR</div>
+							</div>
+						</div>
+						→
+						<div class="fragment custom cpphel-grow-current cpphel-box cpphel-document" data-fragment-index="4">Binary</div>
+					</div>
+
+					<div class="r-hstack cpphel-code-example-pair">
+						<pre class="fragment fade-in" data-fragment-index="7">
+							<code data-trim data-fragment-index="9" data-line-numbers="1-5|1|2|3,5|5">
+								int increment(int* p) {
+									if (p == nullptr)
+										return -1;
+
+									return (*p)++;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="8">
+							<code data-trim data-fragment-index="9" data-line-numbers="1-12|1|2-4|10-12|5-9" class="language-llvm">
+								define i32 @increment(ptr %0) {
+								L0:
+									%1 = icmp eq ptr %0, null
+									br i1 %1, label %L2, label %L1
+								L1:
+									%2 = load i32, ptr %0, align 4
+									%3 = add nsw i32 %2, 1
+									store i32 %3, ptr %0, align 4
+									br label %L2
+								L2:
+									%4 = phi i32 [ %2, %L1 ], [ -1, %L0 ]
+									ret i32 %4
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- rev.ng pipeline: LLVM IR -->
+				<section>
+					<h2>LLVM transformation pipeline</h2>
+				
+					<div class="r-hstack justify-center">
+						⋯
+						<div class="cpphel-box cpphel-document">LLVM IR</div>
+						→
+						<div class="cpphel-box cpphel-document">LLVM IR</div>
+						→
+						<div class="cpphel-box cpphel-document">LLVM IR</div>
+						⋯
+					</div>
+
+					<ul>
+						<li>After QEMU, the entire program starts out as a single huge function.</li>
+						<li>Functions are isolated based on control flow information.</li>
+						<li>Variables are created for any values used multiple times.</li>
+						<li>Control flow is rearranged to eliminate as many gotos as possible.</li>
+					</ul>
+				</section>
+
+				<!-- rev.ng pipeline: old backend -->
+				<section data-auto-animate>
+					<h2>C code generation backend</h2>
+					<div class="r-hstack justify-center">
+						<div data-id="ellipsis">⋯</div>
+						<div data-id="llvm" class="cpphel-box cpphel-document">LLVM IR</div>
+						<div class="cpphel-stacked">
+							<span data-id="llvm-arrow">→</span>
+							<span data-id="clift-arrow" class="cpphel-invisible">→</span>
+						</div>
+						<div data-id="backend" class="cpphel-box cpphel-process">backend</div>
+						<span data-id="to-src-arrow">→</span>
+						<div data-id="src" class="cpphel-box cpphel-document">Source</div>
+						<span class="cpphel-invisible">⋯</span>
+					</div>
+
+					<div style="height: 10lh;">
+						Previously, LLVM IR was directly converted to C source code.
+						<br/>
+						This was difficult to work with and posed many limitations.
+						<br/>
+						<br/>
+						A better representation was needed.
+					</div>
+				</section>
+
+				<!-- Clift language -->
+				<section data-auto-animate>
+					<h2>C code generation backend</h2>
+					<div class="r-hstack justify-center">
+						<div data-id="ellipsis">⋯</div>
+						<div data-id="llvm" class="cpphel-box cpphel-document">LLVM IR</div>
+						<span data-id="llvm-arrow">→</span>
+						<div data-id="clift" class="cpphel-box cpphel-document">Clift</div>
+						<span data-id="clift-arrow">→</span>
+						<div data-id="backend" class="cpphel-box cpphel-process">backend</div>
+						<span data-id="to-src-arrow">→</span>
+						<div data-id="src" class="cpphel-box cpphel-document">Source</div>
+						<span class="cpphel-invisible">⋯</span>
+					</div>
+
+					<div style="height: 10lh;">
+						<h2 class="fragment fade-in" data-fragment-index="1">What is Clift?</h2>
+						<div class="r-hstack cpphel-code-example-pair">
+							<pre class="fragment fade-in" data-fragment-index="2">
+								<code data-trim data-fragment-index="4" data-line-numbers="1-5|1|2-4|3|4|2-4|2">
+									int increment(int* p) {
+										return p
+											? (*p)++
+											: -1;
+									}
+								</code>
+							</pre>
+							<pre class="fragment fade-in" data-fragment-index="3">
+								<code data-trim data-fragment-index="4" data-line-numbers="1-9|1|2-8|3-4|5|6|7" class="language-llvm">
+									function @increment(%p : !int32_ptr) -&gt; !int32_t {
+										clift.return {
+											%0 = clift.indirection %p : !int32_ptr
+											%1 = clift.post_inc %0 : !int32_t
+											%2 = clift.imm -1 : !int32_t
+											%3 = clift.ternary %p, %1, %2 : (!int32_ptr, !int32_t)
+											clift.yield %3 : !int32_t
+										}
+									}
+								</code>
+							</pre>
+						</div>
+					</div>
+
+					<!--
+					Clift - an MLIR dialect - was created for this purpose.
+					<br/>
+					Describes C statements and expressions more directly than LLVM IR.
+					<br/>
+					More precise in its semantics than C.
+					-->
+				</section>
+
+				<!-- Why Clift? -->
+				<section>
+					<h2>Why Clift?</h2>
+					Why not just use LLVM IR or even Tiny Code?
+					<br/>
+					<br/>
+					<ul>
+						<li>QEMU provides mature support for many architectures.</li>
+						<li>Tiny Code is not designed for transformations.</li>
+						<br/>
+						<li>LLVM provides a mature optimizer framework.</li>
+						<li>Understands memory, aliasing, escaping, etc...</li>
+						<li>Many optimizations can be used out of the box.</li>
+						<li>Not great for syntactic transformations.</li>
+						<br/>
+						<li>Clift is much closer in C - essentially a syntax tree.</li>
+						<li>Able to reason more directly about the generated syntax.</li>
+						<li>Thanks to MLIR, still very amenable to transformations.</li>
+					</ul>
+				</section>
+
+				<!-- Clifter output example -->
+				<section>
+					<h2>Clift straight from the pipe</h2>
+					<pre>
+						<code data-trim data-line-numbers>
+							void __lock(struct_1407 *arg_0) {
+								int32_t var_0;
+								int32_t var_1;
+								if (*(uint32_t *) ((uint64_t) &bss + 30732UL) == 0U) {
+								} else {
+									*(uint32_t *) (void *) &var_0 = *(uint32_t *) (void *) (uint64_t) arg_0;
+									*(uint32_t *) (void *) (uint64_t) arg_0 = 1U;
+									if (*(uint32_t *) (void *) &var_0 == 0U) {
+									} else {
+									label_0:
+										__wait((typedef_315 *) (uint64_t) arg_0, (typedef_315 *) ((uint64_t) arg_0 + 4UL), (int32_t) 1U, (int32_t) 1U);
+										*(uint32_t *) (void *) &var_1 = *(uint32_t *) (void *) (uint64_t) arg_0;
+										*(uint32_t *) (void *) (uint64_t) arg_0 = 1U;
+										if (*(uint32_t *) (void *) &var_1 == 0U) {
+										} else {
+											goto label_0;
+										}
+									}
+								}
+								return;
+							}
+						</code>
+					</pre>
+					<div class="fragment" style="position: absolute; top: 40%; left: 60%; width: 50%;">
+						<img data-src="ron-swanson-throw.gif"/>
+					</div>
+				</section>
+
+				<!-- Final result teaser -->
+				<section>
+					<h2>After all transformations</h2>
+					<pre>
+						<code data-trim data-line-numbers>
+							void __lock(struct_1407* arg_0) {
+								if (!bss.__libc.threads_minus_1)
+									return;
+
+								while (exchange(&arg_0->offset_0, 1))
+									__wait(&arg_0->offset_0, &arg_0->offset_4, 1, 1);
+							}
+						</code>
+					</pre>
+					<h2 class="fragment fade-in">So how do we get there?</h2>
+				</section>
+				
+				<!-- Before we start -->
+				<section>
+					<h2>Before we start</h2>
+					It's <code>int32_t</code> all the way down.
+					<pre>
+						<code data-trim data-line-numbers>
+							struct struct_1407 {
+								int32_t offset_0;
+								int32_t offset_4;
+							};
+
+							typedef int32_t typedef_315;
+
+							void __wait(typedef_315* arg_0, typedef_315* arg_1, int32_t arg_2, int32_t arg_3);
+						</code>
+					</pre>
+				</section>
+
+				<!-- Expression rewriting - De Morgan -->
+				<section>
+					<h2>Expression rewriting through pattern matching</h2>
+					<code class="fragment fade in">!(!x && !y)</code>
+					<span class="fragment fade in">
+						<span class="cpphel-rewrite-arrow">→</span>
+						<code>x || y</code>
+					</span>
+					<div>
+						<img src="de-morgan.svg" class="fragment fade-in"/>
+					</div>
+					<pre class="fragment fade-in">
+						<code data-trim data-line-numbers="1-5|1|2-3|4">
+							def DeMorganConjunctionPattern : Pat&lt;
+								(Clift_LogicalNotOp (Clift_LogicalAndOp (Clift_LogicalNotOp $lhs),
+								                                        (Clift_LogicalNotOp $rhs))),
+								(Clift_LogicalOrOp $lhs, $rhs)
+							&gt;;
+						</code>
+					</pre>
+					<aside class="notes">
+						<ul>
+							<li>We need to match patterns matching this in the code</li>
+							<li>The expressions x and y can be anything, not just variables</li>
+							<li>MLIR provides an easy way to author pattern rewrites</li>
+							<li>The language used for this is called tablegen - used in LLVM</li>
+						</ul>
+					</aside>
+				</section>
+
+				<!-- Duplicate cast elimination -->
+				<section>
+					<div style="padding-bottom: 0.5em;">
+						LLVM pointers and integers are untyped.<br/>
+						The transition leaves a lot of unnecessary casts.
+					</div>
+					<div class="fragment fade-in">
+						<code>(int32_t) (uint32_t) x</code>
+						<span class="cpphel-rewrite-arrow">→</span>
+						<code>(int32_t) x</code>
+					</div>
+					<div class="cpphel-stacked">
+						<pre>
+							<code data-trim data-line-numbers="1-21|6-8,11-14">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (*(uint32_t *) ((uint64_t) &bss + 30732UL) == 0U) {
+									} else {
+										*(uint32_t *) (void *) &var_0 = *(uint32_t *) (void *) (uint64_t) arg_0;
+										*(uint32_t *) (void *) (uint64_t) arg_0 = 1U;
+										if (*(uint32_t *) (void *) &var_0 == 0U) {
+										} else {
+										label_0:
+											__wait((typedef_315 *) (uint64_t) arg_0, (typedef_315 *) ((uint64_t) arg_0 + 4UL), (int32_t) 1U, (int32_t) 1U);
+											*(uint32_t *) (void *) &var_1 = *(uint32_t *) (void *) (uint64_t) arg_0;
+											*(uint32_t *) (void *) (uint64_t) arg_0 = 1U;
+											if (*(uint32_t *) (void *) &var_1 == 0U) {
+											} else {
+												goto label_0;
+											}
+										}
+									}
+									return;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="6-8,11-14">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (*(uint32_t *) ((uint64_t) &bss + 30732UL) == 0U) {
+									} else {
+										*(uint32_t *)          &var_0 = *(uint32_t *)                     arg_0;
+										*(uint32_t *)                     arg_0 = 1U;
+										if (*(uint32_t *)          &var_0 == 0U) {
+										} else {
+										label_0:
+											__wait((typedef_315 *)            arg_0, (typedef_315 *) ((uint64_t) arg_0 + 4UL), (int32_t) 1U, (int32_t) 1U);
+											*(uint32_t *)          &var_1 = *(uint32_t *)                     arg_0;
+											*(uint32_t *)                     arg_0 = 1U;
+											if (*(uint32_t *)          &var_1 == 0U) {
+											} else {
+												goto label_0;
+											}
+										}
+									}
+									return;
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Emit field accesses -->
+				<section>
+					<div style="padding-bottom: 0.5em; height: 2lh;">
+						In assembly, field accesses are just pointer arithmetic.
+					</div>
+					<div class="fragment fade-in">
+						<code>*(int*) ((uint64_t) ptr + 8)</code>
+						<span class="cpphel-rewrite-arrow">→</span>
+						<code class="fragment fade-in">*(int*) &</code>
+						<code>ptr->offset_8</code>
+					</div>
+					<div class="cpphel-stacked">
+						<pre>
+							<code data-trim data-line-numbers="1-21|4,6-7,11-13">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (*(uint32_t *) ((uint64_t) &bss + 30732UL) == 0U) {
+									} else {
+										*(uint32_t *) &var_0 = *(uint32_t *)  arg_0;
+										*(uint32_t *)  arg_0           = 1U;
+										if (*(uint32_t *) &var_0 == 0U) {
+										} else {
+										label_0:
+											__wait((typedef_315 *)  arg_0,           (typedef_315 *) ((uint64_t) arg_0 + 4UL),    (int32_t) 1U, (int32_t) 1U);
+											*(uint32_t *) &var_1 = *(uint32_t *)  arg_0;
+											*(uint32_t *)  arg_0           = 1U;
+											if (*(uint32_t *) &var_1 == 0U) {
+											} else {
+												goto label_0;
+											}
+										}
+									}
+									return;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="4,6-7,11-13">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (*(uint32_t *) &bss.__libc.threads_minus_1 == 0U) {
+									} else {
+										*(uint32_t *) &var_0 = *(uint32_t *) &arg_0->offset_0;
+										*(uint32_t *) &arg_0->offset_0 = 1U;
+										if (*(uint32_t *) &var_0 == 0U) {
+										} else {
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *)            &arg_0->offset_4, (int32_t) 1U, (int32_t) 1U);
+											*(uint32_t *) &var_1 = *(uint32_t *) &arg_0->offset_0;
+											*(uint32_t *) &arg_0->offset_0 = 1U;
+											if (*(uint32_t *) &var_1 == 0U) {
+											} else {
+												goto label_0;
+											}
+										}
+									}
+									return;
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Type-punned read -->
+				<section>
+					<div style="padding-bottom: 0.5em;">
+						LLVM pointers and integers are untyped.<br/>
+						Many accesses use the wrong pointer type.
+					</div>
+					<div class="fragment fade-in">
+						<code>*(int*) &x</code>
+						<span class="cpphel-rewrite-arrow">→</span>
+						<code>(int) x</code>
+					</div>
+					<div class="cpphel-stacked">
+						<pre>
+							<code data-trim data-line-numbers="1-21|4,6,8,12,14">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (*(uint32_t *) &bss.__libc.threads_minus_1 == 0U) {
+									} else {
+										*(uint32_t *) &var_0 = *(uint32_t *) &arg_0->offset_0;
+										*(uint32_t *) &arg_0->offset_0 = 1U;
+										if (*(uint32_t *) &var_0 == 0U) {
+										} else {
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, (int32_t) 1U, (int32_t) 1U);
+											*(uint32_t *) &var_1 = *(uint32_t *) &arg_0->offset_0;
+											*(uint32_t *) &arg_0->offset_0 = 1U;
+											if (*(uint32_t *) &var_1 == 0U) {
+											} else {
+												goto label_0;
+											}
+										}
+									}
+									return;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="4,6,8,12,14">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if ( (uint32_t  )  bss.__libc.threads_minus_1 == 0U) {
+									} else {
+										*(uint32_t *) &var_0 =  (uint32_t  )  arg_0->offset_0;
+										*(uint32_t *) &arg_0->offset_0 = 1U;
+										if ( (uint32_t  )  var_0 == 0U) {
+										} else {
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, (int32_t) 1U, (int32_t) 1U);
+											*(uint32_t *) &var_1 =  (uint32_t  )  arg_0->offset_0;
+											*(uint32_t *) &arg_0->offset_0 = 1U;
+											if ( (uint32_t  )  var_1 == 0U) {
+											} else {
+												goto label_0;
+											}
+										}
+									}
+									return;
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Type-punned assignment -->
+				<section>
+					<div style="padding-bottom: 0.5em; height: 2lh;">
+						The same applies to assignments.
+					</div>
+					<div class="fragment fade-in">
+						<code>*(int*) &x = y</code>
+						<span class="cpphel-rewrite-arrow">→</span>
+						<code>x = (int) y</code>
+					</div>
+					<div class="cpphel-stacked">
+						<pre>
+							<code data-trim data-line-numbers="1-21|6-7,12-13">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if ((uint32_t) bss.__libc.threads_minus_1 == 0U) {
+									} else {
+										*(uint32_t *) &var_0 =           (uint32_t) arg_0->offset_0;
+										*(uint32_t *) &arg_0->offset_0 =           1U;
+										if ((uint32_t) var_0 == 0U) {
+										} else {
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, (int32_t) 1U, (int32_t) 1U);
+											*(uint32_t *) &var_1 =           (uint32_t) arg_0->offset_0;
+											*(uint32_t *) &arg_0->offset_0 =           1U;
+											if ((uint32_t) var_1 == 0U) {
+											} else {
+												goto label_0;
+											}
+										}
+									}
+									return;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="6-7,12-13">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if ((uint32_t) bss.__libc.threads_minus_1 == 0U) {
+									} else {
+										               var_0 = (int32_t) (uint32_t) arg_0->offset_0;
+										               arg_0->offset_0 = (int32_t) 1U;
+										if ((uint32_t) var_0 == 0U) {
+										} else {
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, (int32_t) 1U, (int32_t) 1U);
+											               var_1 = (int32_t) (uint32_t) arg_0->offset_0;
+											               arg_0->offset_0 = (int32_t) 1U;
+											if ((uint32_t) var_1 == 0U) {
+											} else {
+												goto label_0;
+											}
+										}
+									}
+									return;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="6-7,12-13">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if ((uint32_t) bss.__libc.threads_minus_1 == 0U) {
+									} else {
+										               var_0 =                      arg_0->offset_0;
+										               arg_0->offset_0 = (int32_t) 1U;
+										if ((uint32_t) var_0 == 0U) {
+										} else {
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, (int32_t) 1U, (int32_t) 1U);
+											               var_1 =                      arg_0->offset_0;
+											               arg_0->offset_0 = (int32_t) 1U;
+											if ((uint32_t) var_1 == 0U) {
+											} else {
+												goto label_0;
+											}
+										}
+									}
+									return;
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Integer literal typing -->
+				<section>
+					<div style="padding-bottom: 0.5em;">
+						LLVM pointers and integers are untyped.<br/>
+						Integer constants always come out unsigned.
+					</div>
+					<div class="fragment fade-in">
+						<code>(int) 123U</code>
+						<span class="cpphel-rewrite-arrow">→</span>
+						<code>123</code>
+					</div>
+					<div class="cpphel-stacked">
+						<pre>
+							<code data-trim data-line-numbers="1-21|7,11,13">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if ((uint32_t) bss.__libc.threads_minus_1 == 0U) {
+									} else {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = (int32_t) 1U;
+										if ((uint32_t) var_0 == 0U) {
+										} else {
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, (int32_t) 1U, (int32_t) 1U);
+											var_1 = arg_0->offset_0;
+											arg_0->offset_0 = (int32_t) 1U;
+											if ((uint32_t) var_1 == 0U) {
+											} else {
+												goto label_0;
+											}
+										}
+									}
+									return;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="7,11,13">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if ((uint32_t) bss.__libc.threads_minus_1 == 0U) {
+									} else {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 =           1 ;
+										if ((uint32_t) var_0 == 0U) {
+										} else {
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4,           1 ,           1 );
+											var_1 = arg_0->offset_0;
+											arg_0->offset_0 =           1 ;
+											if ((uint32_t) var_1 == 0U) {
+											} else {
+												goto label_0;
+											}
+										}
+									}
+									return;
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Zero comparison to negation -->
+				<section>
+					<div style="padding-bottom: 0.5em; height: 2lh;">
+						Comparisons against zero can be simplified to negations.
+					</div>
+					<div class="cpphel-stacked">
+						<div class="fragment fade-out" data-fragment-index="3">
+							<div class="fragment fade-in" data-fragment-index="0">
+								<code>x == 0</code>
+								<span class="cpphel-rewrite-arrow">→</span>
+								<code>!x</code>
+							</div>
+						</div>
+						<div class="fragment fade-in" data-fragment-index="3">
+							<code>!(uint32_t) x</code>
+							<span class="cpphel-rewrite-arrow">→</span>
+							<code>!x</code>
+						</div>
+					</div>
+					<div class="cpphel-stacked">
+						<pre>
+							<code data-trim data-line-numbers="1-21|4,8,14" data-fragment-index="1">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (  (uint32_t) bss.__libc.threads_minus_1 == 0U) {
+									} else {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (  (uint32_t) var_0 == 0U) {
+										} else {
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+											var_1 = arg_0->offset_0;
+											arg_0->offset_0 = 1;
+											if (  (uint32_t) var_1 == 0U) {
+											} else {
+												goto label_0;
+											}
+										}
+									}
+									return;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="2">
+							<code data-trim data-line-numbers="4,8,14">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (!((uint32_t) bss.__libc.threads_minus_1)     ) {
+									} else {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (!((uint32_t) var_0)     ) {
+										} else {
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+											var_1 = arg_0->offset_0;
+											arg_0->offset_0 = 1;
+											if (!((uint32_t) var_1)     ) {
+											} else {
+												goto label_0;
+											}
+										}
+									}
+									return;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="4">
+							<code data-trim data-line-numbers="4,8,14">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (!            bss.__libc.threads_minus_1      ) {
+									} else {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (!            var_0      ) {
+										} else {
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+											var_1 = arg_0->offset_0;
+											arg_0->offset_0 = 1;
+											if (!            var_1      ) {
+											} else {
+												goto label_0;
+											}
+										}
+									}
+									return;
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Empty if inversion -->
+				<section>
+					<div style="padding-bottom: 0.5em;">
+						LLVM uses a control flow graph.<br/>
+						No distinction between then and else branches.
+					</div>
+					<div style="height: 1lh;">
+					</div>
+					<div class="cpphel-stacked">
+						<pre>
+							<code data-trim data-line-numbers="1-20|4-5,8-9,14-15">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (!bss.__libc.threads_minus_1) {
+									} else {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (!var_0) {
+										} else {
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+											var_1 = arg_0->offset_0;
+											arg_0->offset_0 = 1;
+											if (!var_1) {
+											} else {
+												goto label_0;
+											}
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="4-5,8-9,14-15,17-19|17-19">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (!!bss.__libc.threads_minus_1) {
+								
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (!!var_0) {
+								
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+											var_1 = arg_0->offset_0;
+											arg_0->offset_0 = 1;
+											if (!!var_1) {
+								
+												goto label_0;
+											} else {}
+										} else {}
+									} else {}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="17-19|4,8,14">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (!!bss.__libc.threads_minus_1) {
+								
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (!!var_0) {
+								
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+											var_1 = arg_0->offset_0;
+											arg_0->offset_0 = 1;
+											if (!!var_1) {
+								
+												goto label_0;
+											}
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="4,8,14">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+								
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+								
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+											var_1 = arg_0->offset_0;
+											arg_0->offset_0 = 1;
+											if (var_1) {
+								
+												goto label_0;
+											}
+										}
+									}
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Trivial jump elimination -->
+				<section>
+					<div style="padding-bottom: 0.5em;">
+						Return is always an explicit instruction in LLVM.<br/>
+						Some statement transforms also cause jumps to become trivial.
+					</div>
+					<div class="cpphel-stacked">
+						<pre>
+							<code data-trim data-line-numbers="1-20|18">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+											var_1 = arg_0->offset_0;
+											arg_0->offset_0 = 1;
+											if (var_1) {
+												goto label_0;
+											}
+										}
+									}
+
+									return;
+
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="18-19">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+											var_1 = arg_0->offset_0;
+											arg_0->offset_0 = 1;
+											if (var_1) {
+												goto label_0;
+											}
+										}
+									}
+
+									goto return_label;
+								return_label:
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="17-19">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+											var_1 = arg_0->offset_0;
+											arg_0->offset_0 = 1;
+											if (var_1) {
+												goto label_0;
+											}
+										}
+									}
+									if (some_condition)
+										goto return_label;
+								return_label:
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="19">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+											var_1 = arg_0->offset_0;
+											arg_0->offset_0 = 1;
+											if (var_1) {
+												goto label_0;
+											}
+										}
+									}
+
+
+								return_label:
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="19">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+											var_1 = arg_0->offset_0;
+											arg_0->offset_0 = 1;
+											if (var_1) {
+												goto label_0;
+											}
+										}
+									}
+
+
+
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Loop detection -->
+				<section>
+					<h2>Loop detection</h2>
+					<div class="cpphel-stacked">
+						<span class="fragment fade-out" data-fragment-index="3">
+							<span class="fragment fade-in" data-fragment-index="0">Step 1: find loop boundaries</span>
+						</span>
+						<span class="fragment fade-out" data-fragment-index="7">
+							<span class="fragment fade-in" data-fragment-index="3">Step 2: create unconditional loop</span>
+						</span>
+						<span class="fragment fade-out" data-fragment-index="11">
+							<span class="fragment fade-in" data-fragment-index="7">Step 3: insert break at end of loop</span>
+						</span>
+						<span class="fragment fade-in" data-fragment-index="11">Step 4: convert loop jump to continue</span>
+					</div>
+					<div class="cpphel-stacked">
+						<pre>
+							<code data-trim data-line-numbers="1-21|8-14" data-fragment-index="1">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+										label_0:
+											__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+											var_1 = arg_0->offset_0;
+											arg_0->offset_0 = 1;
+											if (var_1) {
+												goto label_0;
+											}
+								
+								
+								
+								
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="2">
+							<code data-trim data-line-numbers="8-17|8-17|8" data-fragment-index="3">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+										label_0: {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+												if (var_1) {
+													goto label_0;
+												}
+								
+								
+											}
+								
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="6">
+							<code data-trim data-line-numbers="8|8|12-14" data-fragment-index="7">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+										label_0: while (1) {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+												if (var_1) {
+													goto label_0;
+												}
+								
+								
+											}
+								
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="9">
+							<code data-trim data-line-numbers="8,12-14,17">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+										label_0: while (1) {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+												if (var_1) {
+													goto label_0;
+												}
+								
+								
+											} // &lt;-- no longer falls through
+								
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="10">
+							<code data-trim data-line-numbers="15,18|15,18|8,13" data-fragment-index="11">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+										label_0: while (1) {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+												if (var_1) {
+													goto label_0;
+												}
+												goto break_label;
+								
+											}
+										break_label:
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="13">
+							<code data-trim data-line-numbers="13,16">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+										label_0: while (1) {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+												if (var_1) {
+													goto label_0;
+												}
+												goto break_label;
+											continue_label:
+											}
+										break_label:
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="14">
+							<code data-trim data-line-numbers="13,16|8" data-fragment-index="15">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+										label_0: while (1) {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+												if (var_1) {
+													goto continue_label;
+												}
+												goto break_label;
+											continue_label:
+											}
+										break_label:
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="16">
+							<code data-trim data-line-numbers="8">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+											while (1) {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+												if (var_1) {
+													goto continue_label;
+												}
+												goto break_label;
+											continue_label:
+											}
+										break_label:
+										}
+									}
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Statement transforms -->
+				<section>
+					<div style="padding-bottom: 0.5em;">
+						Converting to a canonical form simplifies transforms.
+					</div>
+					<div class="cpphel-stacked">
+						<pre>
+							<code data-trim data-line-numbers="1-22|12-14|15">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+											while (1) {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+												if (var_1) {
+													goto continue_label;
+												}
+												goto break_label;
+								
+											continue_label:
+											}
+										break_label:
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="12-16|13,17">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+											while (1) {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+												if (var_1) {
+													goto continue_label;
+												} else {
+													goto break_label;
+												}
+											continue_label:
+											}
+										break_label:
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="17">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+											while (1) {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+												if (var_1) {
+								
+												} else {
+													goto break_label;
+												}
+											continue_label:
+											}
+										break_label:
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="17|12-14">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+											while (1) {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+												if (var_1) {
+								
+												} else {
+													goto break_label;
+												}
+								
+											}
+										break_label:
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="12-16|16">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+											while (1) {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+												if (!var_1) {
+								
+								
+													goto break_label;
+												} else {}
+								
+											}
+										break_label:
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="16">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+											while (1) {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+												if (!var_1) {
+								
+								
+													goto break_label;
+												}
+								
+											}
+										break_label:
+										}
+									}
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Do-while conversion -->
+				<section>
+					<div style="padding-bottom: 0.5em;">
+						Unconditional loops can be improved.
+					</div>
+					<div class="cpphel-stacked">
+						<pre>
+							<code data-trim data-line-numbers="1-19|8,15">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+											while (1) {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+												if (!var_1) {
+													goto break_label;
+												}
+											}
+										break_label:
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="8,15|12-15">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+											do {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+												if (!var_1) {
+													goto break_label;
+												}
+											} while (1);
+										break_label:
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="15">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+											do {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+								
+								
+								
+											} while (!!var_1);
+										break_label:
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="15|16">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+											do {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+								
+								
+								
+											} while (var_1);
+										break_label:
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="16">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+											do {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+								
+								
+								
+											} while (var_1);
+
+										}
+									}
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Implicit cast elision -->
+				<section>
+					<div style="padding-bottom: 0.5em;">
+						Clift is very explicit about types and conversions.<br/>
+						Unlike C, Clift considers typedefs separate types.
+					</div>
+					<div class="cpphel-stacked">
+						<pre>
+							<code data-trim data-line-numbers="1-17|11">
+								​
+
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+											do {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+											} while (var_1);
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="1,11">
+								typedef int32_t typedef_315;
+
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+											do {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+											} while (var_1);
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="1,11">
+								typedef int32_t typedef_315;
+
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+											do {
+												__wait(                &arg_0->offset_0,                 &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+											} while (var_1);
+										}
+									}
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Backend, legalization -->
+				<section>
+					<h2>How is C emitted from Clift?</h2>
+					<span class="fragment fade-in">Clift backend is very simple - visit depth first and print as is.</span>
+					<br/>
+					<br/>
+					<span class="fragment fade-in">Clift typing is very strict - no implicit conversions.</span>
+					<br/>
+					<br/>
+					<span class="fragment fade-in">C typing is more relaxed - implicit conversions everywhere.</span>
+					<br/>
+					<br/>
+					<span class="fragment fade-in">Before the backend, there is a final step: legalization.</span>
+				</section>
+
+				<!-- Usual arithmetic conversions -->
+				<section>
+					<img src="usual-arithmetic-conversions.png"/>
+				</section>
+
+				<section>
+					<h2>Legalization</h2>
+					<div class="cpphel-stacked">
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers>
+								uint8_t add_8(uint8_t x, uint8_t y) {
+									return x + y;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers>
+								uint8_t add_8(uint8_t x, uint8_t y) {
+									return                   x +       y  ;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers>
+								uint8_t add_8(uint8_t x, uint8_t y) {
+									return             (int) x + (int) y  ;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers>
+								uint8_t add_8(uint8_t x, uint8_t y) {
+									return (uint8_t) ( (int) x + (int) y );
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers>
+								uint8_t add_8(uint8_t x, uint8_t y) {
+									return                   x +       y  ;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers>
+								uint8_t div_add_8(uint8_t x, uint8_t y, uint8_t z) {
+									return x / (y + z);
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers>
+								uint8_t div_add_8(uint8_t x, uint8_t y, uint8_t z) {
+									return                   x /                 (       y +       z )  ;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers>
+								uint8_t div_add_8(uint8_t x, uint8_t y, uint8_t z) {
+									return             (int) x /                 ( (int) y + (int) z )  ;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers>
+								uint8_t div_add_8(uint8_t x, uint8_t y, uint8_t z) {
+									return             (int) x /       (uint8_t) ( (int) y + (int) z )  ;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers>
+								uint8_t div_add_8(uint8_t x, uint8_t y, uint8_t z) {
+									return             (int) x / (int) (uint8_t) ( (int) y + (int) z )  ;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers>
+								uint8_t div_add_8(uint8_t x, uint8_t y, uint8_t z) {
+									return (uint8_t) ( (int) x / (int) (uint8_t) ( (int) y + (int) z ) );
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers>
+								uint8_t div_add_8(uint8_t x, uint8_t y, uint8_t z) {
+									return                   x /       (uint8_t) (       y +       z )  ;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers>
+								uint8_t div_add_8(uint8_t x, uint8_t y, uint8_t z) {
+									return x / (uint8_t) (y + z);
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Implicit cast elision -->
+				<section>
+					<div style="padding-bottom: 0.5em;">
+						Clift is very explicit about types and conversions.<br/>
+						Unlike C, Clift considers typedefs separate types.
+					</div>
+					<div class="cpphel-stacked">
+						<pre>
+							<code data-trim data-line-numbers="1,11">
+								typedef int32_t typedef_315;
+
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+											do {
+												__wait((typedef_315 *) &arg_0->offset_0, (typedef_315 *) &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+											} while (var_1);
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers="1,11">
+								typedef int32_t typedef_315;
+
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+											do {
+												__wait(                &arg_0->offset_0,                 &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+											} while (var_1);
+										}
+									}
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Final touches and future stuff -->
+				<section>
+					<h2>Final touches</h2>
+					<div class="cpphel-stacked">
+						<pre>
+							<code data-trim data-line-numbers="1-18|4-17" data-fragment-index="0">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (bss.__libc.threads_minus_1) {
+								
+								
+										var_0 = arg_0->offset_0;
+										arg_0->offset_0 = 1;
+										if (var_0) {
+								
+											do {
+												__wait(&arg_0->offset_0, &arg_0->offset_4, 1, 1);
+												var_1 = arg_0->offset_0;
+												arg_0->offset_0 = 1;
+											} while (var_1);
+										}
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="2">
+							<code data-trim data-line-numbers="4-5|2" data-fragment-index="3">
+								void __lock(struct_1407 *arg_0) {
+									int32_t var_0;
+									int32_t var_1;
+									if (!bss.__libc.threads_minus_1)
+										return;
+
+									var_0 = arg_0->offset_0;
+									arg_0->offset_0 = 1;
+									if (var_0) {
+								
+										do {
+											__wait(&arg_0->offset_0, &arg_0->offset_4, 1, 1);
+											var_1 = arg_0->offset_0;
+											arg_0->offset_0 = 1;
+										} while (var_1);
+									}
+								
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="4">
+							<code data-trim data-line-numbers="6|6-7" data-fragment-index="5">
+								void __lock(struct_1407 *arg_0) {
+
+									int32_t var_1;
+									if (!bss.__libc.threads_minus_1)
+										return;
+									int32_t var_0;
+									var_0 = arg_0->offset_0;
+									arg_0->offset_0 = 1;
+									if (var_0) {
+								
+										do {
+											__wait(&arg_0->offset_0, &arg_0->offset_4, 1, 1);
+											var_1 = arg_0->offset_0;
+											arg_0->offset_0 = 1;
+										} while (var_1);
+									}
+								
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="6">
+							<code data-trim data-line-numbers="7|3" data-fragment-index="7">
+								void __lock(struct_1407 *arg_0) {
+								
+									int32_t var_1;
+									if (!bss.__libc.threads_minus_1)
+										return;
+
+									int32_t var_0 = arg_0->offset_0;
+									arg_0->offset_0 = 1;
+									if (var_0) {
+								
+										do {
+											__wait(&arg_0->offset_0, &arg_0->offset_4, 1, 1);
+											var_1 = arg_0->offset_0;
+											arg_0->offset_0 = 1;
+										} while (var_1);
+									}
+								
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="8">
+							<code data-trim data-line-numbers="10|1-18|1-18|7,10|7-9|10,13-15" data-fragment-index="9">
+								void __lock(struct_1407 *arg_0) {
+								
+								
+									if (!bss.__libc.threads_minus_1)
+										return;
+
+									int32_t var_0 = arg_0->offset_0;
+									arg_0->offset_0 = 1;
+									if (var_0) {
+										int32_t var_1;
+										do {
+											__wait(&arg_0->offset_0, &arg_0->offset_4, 1, 1);
+											var_1 = arg_0->offset_0;
+											arg_0->offset_0 = 1;
+										} while (var_1);
+									}
+								
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="14">
+							<code data-trim data-line-numbers="13-15|9,15" data-fragment-index="15">
+								void __lock(struct_1407 *arg_0) {
+								
+								
+									if (!bss.__libc.threads_minus_1)
+										return;
+
+									int32_t var_0 = arg_0->offset_0;
+									arg_0->offset_0 = 1;
+									if (var_0) {
+
+										do {
+											__wait(&arg_0->offset_0, &arg_0->offset_4, 1, 1);
+											var_0 = arg_0->offset_0;
+											arg_0->offset_0 = 1;
+										} while (var_0);
+									}
+								
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="16">
+							<code data-trim data-line-numbers="9|7-8,13-14" data-fragment-index="17">
+								void __lock(struct_1407 *arg_0) {
+								
+								
+									if (!bss.__libc.threads_minus_1)
+										return;
+
+									int32_t var_0 = arg_0->offset_0;
+									arg_0->offset_0 = 1;
+									while (var_0) {
+
+
+											__wait(&arg_0->offset_0, &arg_0->offset_4, 1, 1);
+											var_0 = arg_0->offset_0;
+											arg_0->offset_0 = 1;
+
+									}
+								
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="18">
+							<code data-trim data-line-numbers="7,14,7,9,14" data-fragment-index="19">
+								void __lock(struct_1407 *arg_0) {
+								
+								
+									if (!bss.__libc.threads_minus_1)
+										return;
+
+									int32_t var_0 = exchange(&arg_0->offset_0, 1);
+
+									while (var_0) {
+
+
+											__wait(&arg_0->offset_0, &arg_0->offset_4, 1, 1);
+
+											var_0 = exchange(&arg_0->offset_0, 1);
+
+									}
+								
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="20">
+							<code data-trim data-line-numbers="9|1-18" data-fragment-index="21">
+								void __lock(struct_1407 *arg_0) {
+								
+								
+									if (!bss.__libc.threads_minus_1)
+										return;
+
+
+
+									while (exchange(&arg_0->offset_0, 1)) {
+
+
+											__wait(&arg_0->offset_0, &arg_0->offset_4, 1, 1);
+
+
+
+									}
+								
+								}
+							</code>
+						</pre>
+					</div>
+					<div style="position: absolute; top: 55%; left: 45%; transform: rotate(-20deg);" class="fragment fade-in" data-fragment-index="10">
+						<h2 style="color: red;">Hypothetical future improvements</h2>
+					</div>
+				</section>
+
+				<!-- fin -->
+				<section>
+					<h1>rev.ng is open source</h1>
+					<img src="revng-qr-code.png" style="height: 300px;"/>
+					<div class="r-hstack">
+						<img class="cpphel-social-logo" src="github.svg"/>
+						<span style="margin: 10px;"></span>
+						<img class="cpphel-social-logo" src="discord.png"/>
+						<span style="margin: 10px;"></span>
+						<img class="cpphel-social-logo" src="discourse.png"/>
+						<span style="margin: 10px;"></span>
+						<img class="cpphel-social-logo" src="x.png"/>
+						<span style="margin: 10px;"></span>
+						<img class="cpphel-social-logo" src="mastodon.svg"/>
+					</div>
+				</section>
 			</div>
 		</div>
+
+		<footer class="cpphel-footer">
+			<h1>LAURI VASAMA</h1>
+			<img src="revng.svg" style="margin-top: 7px; margin-right: 40px;"/>
+		</footer>
 
 		<script src="dist/reveal.js"></script>
 		<script src="plugin/notes/notes.js"></script>
@@ -33,9 +2137,36 @@
 			Reveal.initialize({
 				hash: true,
 
+				transition: 'none',
+				backgroundTransition: 'none',
+
+				controls: 'speaker-only',
+				slideNumber: true,
+
 				// Learn about plugins: https://revealjs.com/plugins/
-				plugins: [ RevealMarkdown, RevealHighlight, RevealNotes ]
+				plugins: [ RevealMarkdown, RevealHighlight, RevealNotes ],
+
+				highlight: {
+					beforeHighlight: hljs => hljs.configure({ languages: ['cpp'] })
+				}
 			});
+
+			function updateFooter(slide) {
+				const footer = document.querySelector('.cpphel-footer');
+				footer.style.opacity = slide.hasAttribute('data-no-footer') ? '0' : '1';
+			}
+			Reveal.on('ready', event => updateFooter(event.currentSlide));
+			Reveal.on('slidechanged', event => updateFooter(event.currentSlide));
+
+			function updateHScrollFragment(event) {
+				console.log('updateHScrollFragment 1')
+				if (event.fragment.classList.contains('custom')) {
+					console.log('updateHScrollFragment 2')
+					const width = event.fragment.width;
+					event.fragment.parentElement.scrollBy({ left: width, behaviour: 'smooth' })
+				}
+			}
+			Reveal.on('fragmentshown', event => updateHScrollFragment(event));
 		</script>
 	</body>
 </html>

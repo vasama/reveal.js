@@ -1,0 +1,840 @@
+
+				<!-- Loop detection 1 -->
+				<section>
+					<h2>Loop detection - example 1</h2>
+					<div class="r-hstack cpphel-code-example-pair">
+						<pre>
+							<code data-trim data-line-numbers>
+								loop_label:
+									do_something();
+									goto loop_label;
+							</code>
+						</pre>
+						<pre>
+							<code data-trim data-line-numbers>
+								loop_label:
+									{
+										do_something();
+										goto loop_label;
+									}
+							</code>
+						</pre>
+					</div>
+				</section>
+				<!-- Loop detection 1 -->
+				<section>
+					<h2>Loop detection - example 1</h2>
+					<div class="r-hstack cpphel-code-example-pair">
+						<pre>
+							<code data-trim data-line-numbers>
+								loop_label:
+									{
+										do_something();
+										goto loop_label;
+									}
+							</code>
+						</pre>
+						<pre>
+							<code data-trim data-line-numbers>
+								loop_label:
+									while (1) {
+										do_something();
+										goto loop_label;
+									}
+							</code>
+						</pre>
+					</div>
+				</section>
+				<!-- Loop detection 1 -->
+				<section>
+					<h2>Loop detection - example 1</h2>
+					<div class="r-hstack cpphel-code-example-pair">
+						<pre>
+							<code data-trim data-line-numbers>
+								loop_label:
+									while (1) {
+										do_something();
+										goto loop_label;
+									}
+							</code>
+						</pre>
+						<pre>
+							<code data-trim data-line-numbers>
+									while (1) {
+										do_something();
+									goto continue_label;
+								continue_label:
+									}
+							</code>
+						</pre>
+					</div>
+				</section>
+				<!-- Loop detection 1 -->
+				<section>
+					<h2>Loop detection - example 1</h2>
+					<div class="r-hstack cpphel-code-example-pair">
+						<pre>
+							<code data-trim data-line-numbers>
+									while (1) {
+										do_something();
+									goto continue_label;
+								continue_label:
+									}
+							</code>
+						</pre>
+						<pre>
+							<code data-trim data-line-numbers>
+									while (1) {
+										do_something();
+									}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section>
+					<h2>Loop detection - example 2</h2>
+					<div>Step 1: discover loop boundaries</div>
+					<div class="r-hstack cpphel-code-example-pair">
+						<pre>
+							<code data-trim data-line-numbers>
+								loop_label:
+									do_something();
+									if (check_condition()) {
+										goto loop_label;
+									}
+							</code>
+						</pre>
+						<pre>
+							<code data-trim data-line-numbers>
+								loop_label:
+									{
+										do_something();
+										if (check_condition()) {
+											goto loop_label;
+										}
+									}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section>
+					<h2>Loop detection - example 2</h2>
+					<div>Step 2: insert unconditional break</div>
+					<div class="r-hstack cpphel-code-example-pair">
+						<pre>
+							<code data-trim data-line-numbers="4-6">
+								loop_label:
+									{
+										do_something();
+										if (check_condition()) {
+											goto loop_label;
+										}
+									}
+							</code>
+						</pre>
+						<pre>
+							<code data-trim data-line-numbers="7,9">
+								loop_label:
+									{
+										do_something();
+										if (check_condition()) {
+											goto loop_label;
+										}
+										goto break_label;
+									}
+								break_label:
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section>
+					<h2>Loop detection - example 2</h2>
+					<div>Step 3: create unconditional loop</div>
+					<div class="r-hstack cpphel-code-example-pair">
+						<pre>
+							<code data-trim data-line-numbers>
+								loop_label:
+									{
+										do_something();
+										if (check_condition()) {
+											goto loop_label;
+										}
+										goto break_label;
+									}
+								break_label:
+							</code>
+						</pre>
+						<pre>
+							<code data-trim data-line-numbers="2">
+								loop_label:
+									while (1) {
+										do_something();
+										if (check_condition()) {
+											goto loop_label;
+										}
+										goto break_label;
+									}
+								break_label:
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section>
+					<h2>Loop detection - example 2</h2>
+					<div>Step 4: redirect backwards goto</div>
+					<div class="r-hstack cpphel-code-example-pair">
+						<pre>
+							<code data-trim data-line-numbers="1,5">
+								loop_label:
+									while (1) {
+										do_something();
+										if (check_condition()) {
+											goto loop_label;
+										}
+										goto break_label;
+									}
+								break_label:
+							</code>
+						</pre>
+						<pre>
+							<code data-trim data-line-numbers="4,7">
+									while (1) {
+										do_something();
+										if (check_condition()) {
+											goto continue_label;
+										}
+										goto break_label;
+									continue_label:
+									}
+								break_label:
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section>
+					<h2>Loop detection - example 2</h2>
+					<div>For simplicity, gotos are shown as continue and break</div>
+					<div class="r-hstack cpphel-code-example-pair">
+						<pre>
+							<code data-trim data-line-numbers="4,6,7,9">
+									while (1) {
+										do_something();
+										if (check_condition()) {
+											goto continue_label;
+										}
+										goto break_label;
+									continue_label:
+									}
+								break_label:
+							</code>
+						</pre>
+						<pre>
+							<code data-trim data-line-numbers="4,6">
+									while (1) {
+										do_something();
+										if (check_condition()) {
+											continue;
+										}
+										break;
+									}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section>
+					<h2>Loop detection - example 2</h2>
+					<div>Step 5: equalize the two branches</div>
+					<div class="r-hstack cpphel-code-example-pair">
+						<pre>
+							<code data-trim data-line-numbers="6">
+									while (1) {
+										do_something();
+										if (check_condition()) {
+											continue;
+										}
+										break;
+									}
+							</code>
+						</pre>
+						<pre>
+							<code data-trim data-line-numbers="5-7">
+									while (1) {
+										do_something();
+										if (check_condition()) {
+											continue;
+										} else {
+											break;
+										}
+									}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section>
+					<h2>Loop detection - example 2</h2>
+					<div>Step 6: eliminate trivial jump (continue)</div>
+					<div class="r-hstack cpphel-code-example-pair">
+						<pre>
+							<code data-trim data-line-numbers="4,8">
+									while (1) {
+										do_something();
+										if (check_condition()) {
+											continue;
+										} else {
+											break;
+										}
+									}
+							</code>
+						</pre>
+						<pre>
+							<code data-trim data-line-numbers="4">
+									while (1) {
+										do_something();
+										if (check_condition()) {
+
+										} else {
+											break;
+										}
+									}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section>
+					<h2>Loop detection - example 2</h2>
+					<div>Step 7: invert if-statement with empty branch</div>
+					<div class="r-hstack cpphel-code-example-pair">
+						<pre>
+							<code data-trim data-line-numbers="3">
+									while (1) {
+										do_something();
+										if (check_condition()) {
+										} else {
+											break;
+										}
+									}
+							</code>
+						</pre>
+						<pre>
+							<code data-trim data-line-numbers="3">
+									while (1) {
+										do_something();
+										if (!check_condition()) {
+											break;
+										}
+									}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section>
+					<h2>Loop detection - example 2</h2>
+					<div>Step 8: detect trailing loop condition</div>
+					<div class="r-hstack cpphel-code-example-pair">
+						<pre>
+							<code data-trim data-line-numbers="1,3-5,6">
+									while (1) {
+										do_something();
+										if (!check_condition()) {
+											break;
+										}
+									}
+							</code>
+						</pre>
+						<pre>
+							<code data-trim data-line-numbers="1,3">
+									do {
+										do_something();
+									} while (!!check_condition());
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section>
+					<h2>Loop detection - example 2</h2>
+					<div>Step 9: eliminate double negation</div>
+					<div class="r-hstack cpphel-code-example-pair">
+						<pre>
+							<code data-trim data-line-numbers="3">
+									do {
+										do_something();
+									} while (!!check_condition());
+							</code>
+						</pre>
+						<pre>
+							<code data-trim data-line-numbers="3">
+									do {
+										do_something();
+									} while (check_condition());
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Loop detection 2 -->
+				<section>
+					<h2>Loop detection - example 2</h2>
+					<div>Final result</div>
+					<div class="r-hstack cpphel-code-example-pair">
+						<pre>
+							<code data-trim data-line-numbers>
+								loop_label:
+									do_something();
+									if (check_condition()) {
+										goto loop_label;
+									}
+							</code>
+						</pre>
+						<pre>
+							<code data-trim data-line-numbers>
+									do {
+										do_something();
+									} while (check_condition());
+							</code>
+						</pre>
+					</div>
+				</section>
+
+
+				<!-- Local scope tightening 1 -->
+				<section>
+					<h2>Local scope tightening: example 1</h2>
+					<div class="cpphel-code-example">
+						<pre>
+							<code data-trim data-line-numbers>
+								int f(int x);
+
+								int f_squared(int x) {
+									int y;
+									if (x != 0) {
+										y = f(y);
+										return y * y;
+									} else {
+										return 0;
+									}
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Local scope tightening 1 -->
+				<section>
+					<h2>Local scope tightening: example 1</h2>
+					<div class="cpphel-code-example">
+						<pre>
+							<code data-trim data-line-numbers>
+								int f(int x);
+
+								int f_squared(int x) {
+									if (x != 0) {
+										int y;
+										y = f(y);
+										return y * y;
+									} else {
+										return 0;
+									}
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Local scope tightening 1 -->
+				<section>
+					<h2>Local scope tightening: example 1</h2>
+					<div class="cpphel-code-example">
+						<pre>
+							<code data-trim data-line-numbers>
+								int f(int x);
+
+								int f_squared(int x) {
+									if (x != 0) {
+										int y = f(y);
+										return y * y;
+									} else {
+										return 0;
+									}
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Local scope tightening 2 -->
+				<section>
+					<h2>Local scope tightening: example 2</h2>
+					<div class="cpphel-code-example r-hstack" style="align-items: flex-start;">
+						<pre style="margin-right: 1em;">
+							<code data-trim data-line-numbers="5|7-9">
+								int read_value(int index, int* out);
+								int get_default();
+
+								int read_value_or_default(int index) {
+									int value;
+									if (index >= 0) {
+										if (read_value(index, &value)) {
+											return value;
+										}
+									}
+									return get_default();
+								}
+							</code>
+						</pre>
+						<pre style="margin-left: 1em;">
+						</pre>
+					</div>
+				</section>
+
+				<!-- Local scope tightening 2 -->
+				<section>
+					<h2>Local scope tightening: example 2</h2>
+					<div class="cpphel-code-example r-hstack" style="align-items: flex-start;">
+						<pre style="margin-right: 1em;">
+							<code data-trim data-line-numbers>
+								int read_value(int index, int* out);
+								int get_default();
+
+								int read_value_or_default(int index) {
+									if (index >= 0) {
+										int value;
+										if (read_value(index, &value)) {
+											return value;
+										}
+									}
+									return get_default();
+								}
+							</code>
+						</pre>
+						<pre style="margin-left: 1em;" class="fragment fade-in">
+							<code data-trim data-line-numbers>
+								int* global_ptr = NULL;
+
+								int read_value(int index, int* out) {
+									global_ptr = out;
+									return 0;
+								}
+
+								int get_default() {
+									return *global_ptr;
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Local scope tightening 2 -->
+				<section>
+					<h2>Local scope tightening: example 2</h2>
+					<div class="cpphel-code-example r-hstack" style="align-items: flex-start;">
+						<pre style="margin-right: 1em;">
+							<code data-trim data-line-numbers="5">
+								int read_value(int index, int* out);
+								int get_default();
+
+								int read_value_or_default(int index) {
+									int value;
+									if (index >= 0) {
+										if (read_value(index, &value)) {
+											return value;
+										}
+									}
+									return get_default();
+								}
+							</code>
+						</pre>
+						<pre style="margin-left: 1em;">
+							<code data-trim data-line-numbers>
+								int* global_ptr = NULL;
+
+								int read_value(int index, int* out) {
+									global_ptr = out;
+									return 0;
+								}
+
+								int get_default() {
+									return *global_ptr;
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Local scope tightening 2 -->
+				<section>
+					<h2>Local scope tightening: example 2</h2>
+					<div class="cpphel-code-example r-hstack" style="align-items: flex-start;">
+						<pre style="margin-right: 1em;">
+							<code data-trim data-line-numbers="5">
+								int read_value(int index, int* out);
+								int get_default();
+
+								int read_value_or_default(int index) {
+									struct read_value_or_default_stack stack;
+									if (index >= 0) {
+										if (read_value(index, &stack.value)) {
+											return stack.value;
+										}
+									}
+									return get_default();
+								}
+							</code>
+						</pre>
+						<pre style="margin-left: 1em;">
+							<code data-trim data-line-numbers>
+								int* global_ptr = NULL;
+
+								int read_value(int index, int* out) {
+									global_ptr = out;
+									return 0;
+								}
+
+								int get_default() {
+									return *global_ptr;
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Local scope tightening 2 -->
+				<section>
+					<h2>Local scope tightening: example 2</h2>
+					<div class="cpphel-code-example">
+						<pre>
+							<code data-trim data-line-numbers>
+								int read_value(int index, int* out);
+								int get_default();
+
+								int read_value_or_default(int index) {
+									if (index >= 0) {
+										int value;
+										if (read_value(index, &value)) {
+											return value;
+										}
+									}
+									return get_default();
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Local scope tightening 2 -->
+				<section>
+					<h2>Local scope tightening: example 2</h2>
+					<div class="cpphel-code-example">
+						<pre>
+							<code data-trim data-line-numbers>
+								int* global_ptr = NULL;
+
+								int read_value(int index, int* out) {
+									global_ptr = out;
+									return 0;
+								}
+
+								int get_default() {
+									return *global_ptr;
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Local scope tightening 2 -->
+				<section>
+					<h2>Local scope tightening: example 2</h2>
+					<div class="cpphel-code-example">
+						<pre>
+							<code data-trim data-line-numbers>
+								int read_value(int index, int* out);
+								int get_default();
+
+								int read_value_or_default(int index) {
+									if (index >= 0) {
+										int value;
+										if (read_value(index, &value)) {
+											return value;
+										}
+									}
+									return get_default();
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Local scope tightening 2 -->
+				<section>
+					<h2>Local scope tightening: example 2</h2>
+					<div class="cpphel-code-example">
+						<pre>
+							<code data-trim data-line-numbers="7">
+								int read_value(int index, int* out);
+								int get_default();
+
+								int read_value_or_default(int index) {
+									if (index >= 0) {
+										int value;
+										if (read_value(index, &value)) {
+											return value;
+										}
+									}
+									return get_default();
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Local scope tightening 2 -->
+				<section>
+					<h2>Local scope tightening: example 2</h2>
+					<div class="cpphel-code-example">
+						<pre>
+							<code data-trim data-line-numbers="11">
+								int read_value(int index, int* out);
+								int get_default();
+
+								int read_value_or_default(int index) {
+									if (index >= 0) {
+										int value;
+										if (read_value(index, &value)) {
+											return value;
+										}
+									}
+									return get_default();
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Terminal branch complement hoisting -->
+				<section>
+					<h2>Heuristic: terminal branch complement hoisting</h2>
+					<div class="r-hstack cpphel-code-example-pair">
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers>
+								void swap_if_not_null(int* p, int* q) {
+									if (p && q) {
+										int t = *p;
+										*p = *q;
+										*q = t;
+									} else {
+										return;
+									}
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in">
+							<code data-trim data-line-numbers>
+								void swap_if_not_null(int* p, int* q) {
+									if (!p || !q)
+										return;
+									int t = *p;
+									*p = *q;
+									*q = t;
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Legalization -->
+				<section>
+					<h2>Legalization - preparing for C</h2>
+					<ul>
+						<li class="fragment fade-in" data-fragment-index="0">Clift must have very explicit semantics to enable transformation.</li>
+						<li class="fragment fade-in" data-fragment-index="1">C syntax is more relaxed: implicit conversions, integer promotions...</li>
+						<li class="fragment fade-in" data-fragment-index="2">Before emitting C, we ensure that the semantics match exactly.</li>
+						<li class="fragment fade-in" data-fragment-index="5">Finally casts are marked implicit if doing so preserves semantics.</li>
+					</ul>
+					<div class="cpphel-stacked">
+						<pre class="fragment fade-in" data-fragment-index="3">
+							<code data-trim data-line-numbers>
+								uint8_t add_8(uint8_t x, uint8_t y) {
+									return x + y;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="4">
+							<code data-trim data-line-numbers>
+								uint8_t add_8(uint8_t x, uint8_t y) {
+									return (uint8_t)( (int)x + (int)y );
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="6">
+							<code data-trim data-line-numbers>
+								uint8_t add_8(uint8_t x, uint8_t y) {
+									return x + y;
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="7">
+							<code data-trim data-line-numbers>
+								uint8_t div_add_8(uint8_t x, uint8_t y, uint8_t z) {
+									return x / (y + z);
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="8">
+							<code data-trim data-line-numbers>
+								uint8_t div_add_8(uint8_t x, uint8_t y, uint8_t z) {
+									return (uint8_t)( (int)x / (int)(uint8_t)( (int)y + (int)z ));
+								}
+							</code>
+						</pre>
+						<pre class="fragment fade-in" data-fragment-index="9">
+							<code data-trim data-line-numbers>
+								uint8_t div_add_8(uint8_t x, uint8_t y, uint8_t z) {
+									return x / (uint8_t)(y + z);
+								}
+							</code>
+						</pre>
+					</div>
+				</section>
+
+				<!-- Clifter output example - optimized -->
+				<section>
+					<h2>Clift after beautification</h2>
+					<pre class="fragment fade-in" data-fragment-index="0">
+						<code data-trim data-line-numbers="1-14|4,7|4-6|7-12|4-5,10-11|6,12">
+							void __lock(struct_407* arg_0) {
+								if (!__libc_3.offset_12)
+									return;
+								uint32_t var_0 = arg_0-&gt;offset_0;
+								arg_0->offset_0 = 1;
+								if (var_0) {
+									uint32_t var_1;
+									do {
+										__wait(arg_0, &arg_0-&gt;offset_4, 1, 1);
+										var_1 = arg_0-&gt;offset_0;
+										arg_0->offset_0 = 1;
+									} while (var_1);
+								}
+							}
+						</code>
+					</pre>
+				</section>
